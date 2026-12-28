@@ -23,7 +23,7 @@ vim.keymap.set("n", "<leader>w", "<cmd>w<cr>", { desc = "Save File" })
 
 -- Run Python file in a terminal split (reuses existing python-runner terminal)
 vim.keymap.set("n", "<leader>rr", function()
-  local file = vim.fn.expand("%:p")
+  local cmd = require("util.uv").run_cmd(vim.fn.expand("%:p"))
   local term_buf = nil
   local term_win = nil
 
@@ -49,21 +49,35 @@ vim.keymap.set("n", "<leader>rr", function()
     -- Terminal exists and is visible, send new command to it
     vim.api.nvim_set_current_win(term_win)
     vim.cmd("startinsert")
-    vim.api.nvim_chan_send(vim.bo[term_buf].channel, "python " .. vim.fn.shellescape(file) .. "\n")
+    vim.api.nvim_chan_send(vim.bo[term_buf].channel, cmd .. "\n")
   elseif term_buf then
     -- Terminal exists but not visible, show it in a split
     vim.cmd("botright 15split")
     vim.api.nvim_set_current_buf(term_buf)
     vim.cmd("startinsert")
-    vim.api.nvim_chan_send(vim.bo[term_buf].channel, "python " .. vim.fn.shellescape(file) .. "\n")
+    vim.api.nvim_chan_send(vim.bo[term_buf].channel, cmd .. "\n")
   else
     -- No terminal exists, create one with a custom name
     vim.cmd("botright 15split | terminal")
     vim.api.nvim_buf_set_name(0, "term://python-runner")
     vim.cmd("startinsert")
-    vim.api.nvim_chan_send(vim.bo.channel, "python " .. vim.fn.shellescape(file) .. "\n")
+    vim.api.nvim_chan_send(vim.bo.channel, cmd .. "\n")
   end
 end, { desc = "Run Python in split" })
+
+-- uv: package management and REPL
+local function uv(fn, ...)
+  local args = { ... }
+  return function()
+    require("util.uv")[fn](#args > 0 and args or nil)
+  end
+end
+vim.keymap.set("n", "<leader>va", uv("prompt", "add"), { desc = "Add Packages" })
+vim.keymap.set("n", "<leader>vd", uv("prompt", "add", "--dev"), { desc = "Add Dev Packages" })
+vim.keymap.set("n", "<leader>vx", uv("prompt", "remove"), { desc = "Remove Packages" })
+vim.keymap.set("n", "<leader>vs", uv("exec", "sync"), { desc = "Sync" })
+vim.keymap.set("n", "<leader>vl", uv("exec", "lock"), { desc = "Lock" })
+vim.keymap.set("n", "<leader>vi", uv("repl"), { desc = "IPython REPL" })
 
 -- Neotest + DAP variants (standard neotest keymaps are <leader>t* via the Python extra)
 vim.keymap.set("n", "<leader>dM", function()

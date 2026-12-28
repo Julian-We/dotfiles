@@ -23,6 +23,16 @@ return {
     "neovim/nvim-lspconfig",
     opts = {
       servers = {
+        -- pyright: use the project's .venv (edit settings in place, the client already references them)
+        pyright = {
+          before_init = function(_, config)
+            local python = config.root_dir and require("util.uv").python(config.root_dir)
+            if python then
+              config.settings.python = config.settings.python or {}
+              config.settings.python.pythonPath = python
+            end
+          end,
+        },
         ruff = {
           init_options = {
             settings = {

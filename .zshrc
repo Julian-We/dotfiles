@@ -1,41 +1,28 @@
+# Shared zsh config, tracked in the dotfiles repo.
+# Machine-specific setup (conda, mamba, node, ...) belongs in ~/.zshrc.local, which is not tracked.
+# See .zshrc.local.example.
+[ -r "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
 
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-__conda_setup="$('/opt/anaconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
-if [ $? -eq 0 ]; then
-    eval "$__conda_setup"
-else
-    if [ -f "/opt/anaconda3/etc/profile.d/conda.sh" ]; then
-        . "/opt/anaconda3/etc/profile.d/conda.sh"
-    else
-        export PATH="/opt/anaconda3/bin:$PATH"
-    fi
-fi
-unset __conda_setup
-# <<< conda initialize <<<
+export PATH="$HOME/.local/bin:$PATH"
+[ -d /Applications/WezTerm.app ] && export PATH="$PATH:/Applications/WezTerm.app/Contents/MacOS"
 
+# Prompt
+command -v starship >/dev/null && eval "$(starship init zsh)"
 
-# >>> mamba initialize >>>
-# !! Contents within this block are managed by 'mamba shell init' !!
-export MAMBA_EXE='/opt/anaconda3/condabin/mamba';
-export MAMBA_ROOT_PREFIX='/Users/julian/.local/share/mamba';
-__mamba_setup="$("$MAMBA_EXE" shell hook --shell zsh --root-prefix "$MAMBA_ROOT_PREFIX" 2> /dev/null)"
-if [ $? -eq 0 ]; then
-    eval "$__mamba_setup"
-else
-    alias mamba="$MAMBA_EXE"  # Fallback on help from mamba activate
-fi
-unset __mamba_setup
-# <<< mamba initialize <<<
-
-export PATH="$PATH:$HOME/.local/bin"
-
-eval "$(starship init zsh)"
-
-export PATH="$PATH:/Applications/WezTerm.app/Contents/MacOS"
-
+# Make the Delete key delete forward
 bindkey '^[[3~' delete-char
 
+# Copy a file from a remote host and open it: sshopen <host> <path>
 sshopen() {
-    scp "$1:$2" /tmp/$(basename "$2") && open /tmp/$(basename "$2")
+    scp "$1:$2" "/tmp/$(basename "$2")" && open "/tmp/$(basename "$2")"
 }
+
+# Plugins, loaded only if installed: brew install zsh-autosuggestions zsh-syntax-highlighting
+if command -v brew >/dev/null; then
+    _share="$(brew --prefix)/share"
+    # Syntax highlighting has to be loaded last
+    for _plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+        [ -r "$_share/$_plugin/$_plugin.zsh" ] && source "$_share/$_plugin/$_plugin.zsh"
+    done
+    unset _share _plugin
+fi
