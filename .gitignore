@@ -1,8 +1,16 @@
-.config/github-copilot/
+.DS_Store
 
-.config/.config/GSLBiotech
-.config/GSLBiotech
-.config/cagent
-.config/jgit
-.config/nvim_backup_20260309_131944
-.config/nvim_backup_20260309_131944/nvim_share
+# Machine-specific shell setup
+.zshrc.local
+
+# Track only the configs listed here. Other apps keep credentials in ~/.config
+# (e.g. gh, github-copilot, slidesmith), and this repo is public.
+/.config/*
+!/.config/btop/
+!/.config/fish/
+!/.config/marimo/
+!/.config/nvim/
+!/.config/opencode/
+!/.config/starship.toml
+/.config/fish/*
+!/.config/fish/config.fish

@@ -37,8 +37,16 @@ return {
       {
         "mfussenegger/nvim-dap-python",
         config = function()
-          -- Setup debugpy with the Python interpreter
-          require("dap-python").setup("python3")
+          -- Launch debugpy through uv, so it doesn't have to be installed in each project
+          require("dap-python").setup(vim.fn.executable("uv") == 1 and "uv" or "python3")
+          -- Prefer the project's .venv; dap-python would pick an active conda env first
+          require("dap").listeners.on_config["uv_venv"] = function(config)
+            if config.type == "python" and config.request == "launch" and not (config.pythonPath or config.python) then
+              config = vim.deepcopy(config)
+              config.pythonPath = require("util.uv").python()
+            end
+            return config
+          end
         end,
       },
     },

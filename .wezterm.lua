@@ -20,8 +20,8 @@ custom.background = "#000000"
 
 -- Appearance
 config.window_decorations = "RESIZE"
-config.window_background_opacity = 0.85
-config.macos_window_background_blur = 20
+config.window_background_opacity = 0.9
+config.macos_window_background_blur = 50
 config.hide_tab_bar_if_only_one_tab = true
 
 return config
